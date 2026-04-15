@@ -15,7 +15,7 @@ Install these once on your machine:
 - **Git** → [git-scm.com](https://git-scm.com)
 - A **GitHub account** → [github.com](https://github.com)
 - A **Supabase account** (free) → [supabase.com](https://supabase.com)
-
+- DONE
 ---
 
 ### Step 2 — Set Up Supabase Database
@@ -28,7 +28,7 @@ Install these once on your machine:
 6. Go to **Project Settings → API** and copy:
    - **Project URL** (looks like `https://xxxx.supabase.co`)
    - **anon public** key (long string)
-
+- DONE
 ---
 
 ### Step 3 — Set Up the Repository
@@ -105,7 +105,79 @@ That's it. Every push to `main` auto-builds and deploys.
 
 ---
 
-## 📁 Project Structure
+## � Daily Word Crawler — Keep the Game Fresh
+
+The crawler automatically scrapes Kenyan news headlines for trending words and Sheng slang, then validates them with taboo word collections.
+
+### How It Works
+
+**Step 1 — Crawl Kenyan media for new words:**
+```bash
+cd zuio
+node crawler/crawler.js
+```
+
+This scrapes 5 Kenyan news sources:
+- Citizen Digital (general news)
+- Nation Africa (national/politics)
+- Standard Media (business/politics)
+- Tuko.co.ke (entertainment/culture)
+- Mpasho (Sheng/slang)
+
+Output: `crawler/crawler-suggestions.json` with candidates like:
+```json
+{
+  "word": "Hustler Economy",
+  "category": "Politics & History",
+  "source": "nation",
+  "tabooSuggestions": [],
+  "status": "pending"
+}
+```
+
+**Step 2 — View stats & detect duplicates:**
+```bash
+node crawler/stats.js
+```
+
+Shows:
+- Current word bank size by category
+- Crawler suggestions status (pending, approved, rejected)
+- **Duplicate detection** (shows conflicting words)
+- Top trending sources & categories
+
+**Step 3 — Interactive review:**
+```bash
+node crawler/review.js
+```
+
+For each pending suggestion:
+- ✅ **Approve** (add 5 taboo words)
+- ❌ **Reject** (skip)
+- ✏️ **Edit** (modify)
+- ⏭️ **Skip** (decide later)
+
+Automatically detects duplicates & guides taboo word selection.
+```bash
+node crawler/import-approved.js
+```
+
+This validates & pushes approved words into `src/data/words.json` and automatically syncs to Supabase.
+
+✅ Your game now has trending new words!
+
+---
+
+### Crawler Tips
+
+- **Test without saving:** `node crawler.js --dry-run` (preview only)
+- **Crawl a single source:** `node crawler.js --source=mpasho`
+- **Batch update:** Approve 5-10 words at once, then import all together
+- **Run nightly?** Use GitHub Actions cron trigger (see `.github/workflows/deploy.yml` to add a schedule)
+
+---
+
+## �📁 Project Structure
 
 ```
 zuio/

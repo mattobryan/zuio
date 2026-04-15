@@ -4,6 +4,8 @@
 // Reads crawler-suggestions.json, finds entries with status="approved" and
 // at least 2 tabooSuggestions, and appends them to src/data/words.json.
 //
+// Automatically detects & skips duplicates.
+//
 // Usage: node import-approved.js
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -25,33 +27,59 @@ try {
   )
 
   if (!approved.length) {
-    console.log('No approved suggestions found.')
+    console.log('\n⚠️  No approved suggestions found.\n')
     console.log('Set status="approved" and fill in tabooSuggestions[] in crawler-suggestions.json first.')
+    console.log('Run: node review.js\n')
     process.exit(0)
   }
 
+  console.log(`\n🔄 Importing ${approved.length} approved words...\n`)
+
   const existingWords = new Set(words.map(w => w.word.toLowerCase()))
   let added = 0
+  let skipped = 0
 
   for (const s of approved) {
-    if (existingWords.has(s.suggestedWord.toLowerCase())) {
-      console.log(`  ⚠️  Skipping duplicate: "${s.suggestedWord}"`)
+    // Check for duplicates (case-insensitive)
+    if (existingWords.has(s.word.toLowerCase())) {
+      console.log(`  ⚠️  DUPLICATE: "${s.word}" (${s.category}) — already in word bank`)
+      skipped++
       continue
     }
 
-    // Generate a simple ID: first 2 letters of category + timestamp suffix
-    const code = s.category.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
-    const id   = `${code}${Date.now().toString().slice(-4)}`
+    // Generate a simple ID based on category + seq number
+    const lastId = words
+      .filter(w => w.category === s.category)
+      .map(w => parseInt(w.id.slice(-3)))
+      .sort((a, b) => b - a)[0] || 0
+    
+    const nextNum = (lastId + 1).toString().padStart(3, '0')
+    const catCode = s.category
+      .split(' ')
+      .map(w => w[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2)
+    const id = `${catCode}${nextNum}`
+
+    // Ensure exactly 5 taboo words (trim or pad as needed)
+    const taboo = s.tabooSuggestions.slice(0, 5)
+    if (taboo.length < 5) {
+      console.log(`  ⚠️  "${s.word}" has only ${taboo.length}/5 taboo words (padding with empty strings)`)
+      while (taboo.length < 5) taboo.push('')
+    }
 
     words.push({
       id,
       category: s.category,
-      word:     s.suggestedWord,
-      taboo:    s.tabooSuggestions.slice(0, 5),
-      active:   true,
+      word: s.word,
+      taboo: taboo,
+      active: true,
     })
+
+    existingWords.add(s.word.toLowerCase())
     added++
-    console.log(`  ✅  Added: "${s.suggestedWord}" [${s.category}]`)
+    console.log(`  ✅  Added: "${s.word}" [${id}] (${s.category})`)
   }
 
   // Mark imported entries so we don't re-import them next time
@@ -62,10 +90,16 @@ try {
   fs.writeFileSync(WORDS_FILE, JSON.stringify(words, null, 2))
   fs.writeFileSync(SUGG_FILE,  JSON.stringify(updatedSugg, null, 2))
 
-  console.log(`\n✅  Imported ${added} new words.`)
-  console.log(`📚  Total deck size: ${words.length} words`)
-  console.log('\nCommit src/data/words.json and push to GitHub to go live.')
+  console.log(`\n${'─'.repeat(60)}`)
+  console.log(`✅  Imported: ${added} new words`)
+  if (skipped > 0) console.log(`⚠️  Skipped: ${skipped} duplicates`)
+  console.log(`📚  Total word bank: ${words.length} words`)
+  console.log(`\n💡 Next: Commit & push to go live`)
+  console.log(`   git add src/data/words.json`)
+  console.log(`   git commit -m "📝 Added ${added} new words from crawler"`)
+  console.log(`   git push\n`)
 } catch (e) {
-  console.error('Import error:', e.message)
+  console.error('❌ Import error:', e.message)
   process.exit(1)
 }
+
