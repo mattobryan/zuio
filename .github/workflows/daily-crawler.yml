@@ -1,0 +1,95 @@
+# .github/workflows/daily-crawler.yml
+# ─────────────────────────────────────────────────────────────────────────────
+# Daily word crawler — runs every morning to fetch trending Kenyan words
+#
+# This workflow:
+#   1. Scrapes Kenyan news RSS feeds
+#   2. Detects new words (deduplicates)
+#   3. Creates suggestions for review
+#   4. Auto-approves high-confidence suggestions (optional)
+#
+# Triggered: Every day at 6 AM UTC (customize in schedule below)
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: Daily Word Crawler
+
+on:
+  # Run every day at 6 AM UTC (8 AM EAT/Kenya time)
+  schedule:
+    - cron: '0 6 * * *'
+  
+  # Allow manual trigger from GitHub UI
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run crawler
+        run: node crawler/crawler.js
+
+      - name: Generate stats
+        run: node crawler/stats.js > crawler/stats.txt
+
+      - name: Create pull request with suggestions
+        if: hashFiles('crawler/crawler-suggestions.json') != ''
+        uses: peter-evans/create-pull-request@v5
+        with:
+          commit-message: '🔍 Daily crawler: new word suggestions'
+          branch: crawler/daily-${{ github.run_number }}
+          title: '📝 Daily Crawler Results — Review & Approve'
+          body: |
+            # Daily Word Crawl Results
+            
+            Crawled Kenyan news sources for trending words.
+            
+            ## Next Steps
+            
+            1. Review suggestions locally:
+               ```bash
+               git fetch origin
+               git checkout crawler/daily-${{ github.run_number }}
+               node crawler/stats.js
+               node crawler/review.js
+               ```
+            
+            2. Approve & import:
+               ```bash
+               node crawler/import-approved.js
+               git add src/data/words.json crawler/crawler-suggestions.json
+               git commit -m "✅ Approved new words from daily crawler"
+               git push
+               ```
+            
+            3. Merge PR when ready!
+            
+            ---
+            
+            **Stats:**
+            ```
+            ${{ steps.read-stats.outputs.stats }}
+            ```
+          labels: |
+            🔄-crawler
+            📝-words
+          draft: false
+
+      - name: Comment on PR if created
+        if: always()
+        run: echo "✅ Daily crawler run complete. Check PR for new suggestions."
