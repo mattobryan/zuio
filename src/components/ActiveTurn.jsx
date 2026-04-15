@@ -36,9 +36,11 @@ export default function ActiveTurn({ teamName, deck, onTurnEnd }) {
   const endTurn = useCallback(() => {
     setRunning(false)
     clearInterval(timerRef.current)
-    // Bubble the final score up to App
-    onTurnEnd(roundScore)
-  }, [roundScore, onTurnEnd])
+    // Collect IDs of all cards that were shown during this turn
+    const shownCardIds = cards.slice(0, cardIndex).map(card => card.id)
+    // Bubble the final score and shown cards up to App
+    onTurnEnd(roundScore, shownCardIds)
+  }, [roundScore, onTurnEnd, cards, cardIndex])
 
   useEffect(() => {
     if (!running) return
@@ -232,38 +234,50 @@ export default function ActiveTurn({ teamName, deck, onTurnEnd }) {
         <>
           {/* Correct + Buzz — side by side, large tap targets */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
-            <button onClick={handleCorrect} style={{
-              padding:       22,
-              background:    COLORS.green,
-              border:        'none',
-              borderRadius:  14,
-              color:         '#fff',
-              fontSize:      30,
-              cursor:        'pointer',
-              fontWeight:    900,
-              boxShadow:     `0 4px 20px ${COLORS.green}44`,
-              fontFamily:    'inherit',
-            }}>
-              ✓
-            </button>
-            <button onClick={handleBuzz} style={{
-              padding:       22,
-              background:    COLORS.red,
-              border:        'none',
-              borderRadius:  14,
-              color:         '#fff',
-              fontSize:      30,
-              cursor:        'pointer',
-              fontWeight:    900,
-              boxShadow:     `0 4px 20px ${COLORS.red}44`,
-              fontFamily:    'inherit',
-            }}>
-              ✗
-            </button>
+            <div style={{ position: 'relative' }}>
+              <button onClick={handleCorrect} title="Team guessed correctly — +1 point" style={{
+                width:         '100%',
+                padding:       22,
+                background:    COLORS.green,
+                border:        'none',
+                borderRadius:  14,
+                color:         '#fff',
+                fontSize:      30,
+                cursor:        'pointer',
+                fontWeight:    900,
+                boxShadow:     `0 4px 20px ${COLORS.green}44`,
+                fontFamily:    'inherit',
+              }}>
+                ✓
+              </button>
+              <div style={{ fontSize: 10, color: COLORS.muted, marginTop: 4, textAlign: 'center' }}>
+                +1
+              </div>
+            </div>
+            <div style={{ position: 'relative' }}>
+              <button onClick={handleBuzz} title="Clue-giver said taboo word — -1 point" style={{
+                width:         '100%',
+                padding:       22,
+                background:    COLORS.red,
+                border:        'none',
+                borderRadius:  14,
+                color:         '#fff',
+                fontSize:      30,
+                cursor:        'pointer',
+                fontWeight:    900,
+                boxShadow:     `0 4px 20px ${COLORS.red}44`,
+                fontFamily:    'inherit',
+              }}>
+                ✗
+              </button>
+              <div style={{ fontSize: 10, color: COLORS.muted, marginTop: 4, textAlign: 'center' }}>
+                -1
+              </div>
+            </div>
           </div>
 
           {/* Skip — smaller, neutral */}
-          <button onClick={handleSkip} style={{
+          <button onClick={handleSkip} title="Skip this word — no penalty, no points" style={{
             width:         '100%',
             padding:       12,
             background:    'transparent',
@@ -275,7 +289,7 @@ export default function ActiveTurn({ teamName, deck, onTurnEnd }) {
             marginBottom:  8,
             fontFamily:    'inherit',
           }}>
-            RUKA — Skip (no penalty, no points)
+            ⏭️ RUKA — Skip (0 pts)
           </button>
 
           {/* Early end — barely visible */}

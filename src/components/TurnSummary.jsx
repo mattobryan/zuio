@@ -2,18 +2,20 @@
 import { COLORS } from '../lib/design'
 import { Btn, ScoreRow } from './Shared'
 
-export default function TurnSummary({ teamName, roundScore, scores, target, isGameOver, onNext }) {
+export default function TurnSummary({ teamName, roundScore, scores, target, isGameOver, onNext, lang = 'en' }) {
   const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1])
   return (
     <div style={{ textAlign: 'center', padding: '50px 0' }}>
       <div style={{ fontSize: 48, marginBottom: 10 }}>🎯</div>
-      <h2 style={{ fontSize: 28, fontWeight: 900, marginBottom: 4 }}>ZAMU IMEKWISHA!</h2>
+      <h2 style={{ fontSize: 28, fontWeight: 900, marginBottom: 4 }}>
+        {lang === 'sw' ? 'ZAMU IMEKWISHA!' : 'TURN SUMMARY'}
+      </h2>
       <p style={{ color: COLORS.muted, marginBottom: 28, fontSize: 15 }}>
-        {teamName} got{' '}
+        {teamName} {lang === 'sw' ? 'got' : 'got'}{' '}
         <span style={{ color: COLORS.green, fontWeight: 900 }}>
-          {roundScore} point{roundScore !== 1 ? 's' : ''}
+          {roundScore} {lang === 'sw' ? 'pointi' : 'point'}{roundScore !== 1 ? (lang === 'sw' ? '' : 's') : ''}
         </span>{' '}
-        this turn
+        {lang === 'sw' ? 'this turn' : 'this turn'}
       </p>
 
       <div style={{ background: COLORS.cardBg, borderRadius: 16, padding: '4px 20px 16px', marginBottom: 28 }}>
@@ -30,18 +32,23 @@ export default function TurnSummary({ teamName, roundScore, scores, target, isGa
               transition: 'width 0.5s',
             }} />
           </div>
-          <p style={{ color: '#2a2a2a', fontSize: 11, marginTop: 4 }}>Target: {target} points</p>
+          <p style={{ color: '#2a2a2a', fontSize: 11, marginTop: 4 }}>
+            {lang === 'sw' ? 'Target' : 'Target'}: {target} {lang === 'sw' ? 'pointi' : 'points'}
+          </p>
         </div>
       </div>
 
       {isGameOver && (
         <p style={{ color: COLORS.red, fontWeight: 700, marginBottom: 16, fontSize: 14 }}>
-          🏆 TARGET REACHED!
+          🏆 {lang === 'sw' ? 'LENGO LIMEFIKIA!' : 'TARGET REACHED!'}
         </p>
       )}
 
       <Btn color={isGameOver ? COLORS.red : COLORS.green} onClick={onNext}>
-        {isGameOver ? 'TAZAMA MATOKEO → See Results' : 'ZAMU INAYOFUATA → Next Turn'}
+        {isGameOver 
+          ? (lang === 'sw' ? 'TAZAMA MATOKEO' : 'SEE RESULTS')
+          : (lang === 'sw' ? 'ZAMU INAYOFUATA' : 'NEXT TURN')
+        }
       </Btn>
     </div>
   )

@@ -14,13 +14,18 @@ export default function PreTurn({ teamName, scores, round, target, onReady }) {
   return (
     <div style={{ textAlign: 'center', padding: '60px 0' }}>
 
-      {/* Prompt */}
-      <p style={{ color: COLORS.muted, fontSize: 12, letterSpacing: 3, marginBottom: 14 }}>
-        ZAMU YA — TURN FOR
+      {/* Instruction to pass device */}
+      <p style={{ color: '#3a3a3a', fontSize: 13, marginBottom: 20 }}>
+        Pass phone to <strong style={{ color: COLORS.gold }}>{teamName}</strong>
       </p>
 
-      {/* Active team name */}
-      <h2 style={{ fontSize: 38, fontWeight: 900, color: COLORS.green, marginBottom: 6 }}>
+      {/* Prompt — START TURN (moved to top) */}
+      <p style={{ color: COLORS.gold, fontSize: 14, letterSpacing: 3, marginBottom: 10, fontWeight: 700 }}>
+        ANZA ZAMU — START TURN
+      </p>
+
+      {/* Active team name (emphasized) */}
+      <h2 style={{ fontSize: 42, fontWeight: 900, color: COLORS.green, marginBottom: 8 }}>
         {teamName}
       </h2>
       <p style={{ color: COLORS.muted, fontSize: 13, marginBottom: 36 }}>
@@ -61,12 +66,9 @@ export default function PreTurn({ teamName, scores, round, target, onReady }) {
         </div>
       </div>
 
-      {/* Instruction to pass device */}
-      <p style={{ color: '#3a3a3a', fontSize: 13, marginBottom: 24 }}>
-        Pasha simu kwa <strong style={{ color: COLORS.muted }}>{teamName}</strong>
-      </p>
-
-      <Btn onClick={onReady}>NIKO TAYARI — I'M READY →</Btn>
+      <Btn onClick={onReady} style={{ background: COLORS.green }}>
+        NIKO TAYARI — I'M READY →
+      </Btn>
     </div>
   )
 }

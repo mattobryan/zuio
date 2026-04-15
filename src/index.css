@@ -20,7 +20,7 @@ html {
 body {
   background:       #0a0a0a;
   color:            #fff;
-  font-family:      'Inter', 'Trebuchet MS', system-ui, sans-serif;
+  font-family:      'Poppins', 'Trebuchet MS', system-ui, sans-serif;
   min-height:       100vh;
   overscroll-behavior: none;         /* Prevent pull-to-refresh on mobile */
   -webkit-font-smoothing:  antialiased;

@@ -7,7 +7,7 @@
 import { COLORS } from '../lib/design'
 import { Btn } from './Shared'
 
-export default function GameOver({ scores, onPlayAgain }) {
+export default function GameOver({ scores, onPlayAgain, lang = 'en' }) {
 
   // Sort teams by score descending so the winner is always first
   const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1])
@@ -36,8 +36,8 @@ export default function GameOver({ scores, onPlayAgain }) {
         fontWeight:    700,
       }}>
         {tied
-          ? 'Draw — play a sudden death round to decide!'
-          : 'WAMESHINDA! HONGERA! 🇰🇪'
+          ? (lang === 'sw' ? 'Sare — cheza sudden death ili kuamua!' : 'Draw — play a sudden death round to decide!')
+          : (lang === 'sw' ? 'WAMESHINDA! HONGERA! 🇰🇪' : 'THEY WIN! CONGRATULATIONS! 🇰🇪')
         }
       </p>
 
@@ -72,7 +72,7 @@ export default function GameOver({ scores, onPlayAgain }) {
       </div>
 
       <Btn color={COLORS.green} onClick={onPlayAgain}>
-        CHEZA TENA — PLAY AGAIN
+        {lang === 'sw' ? 'CHEZA TENA' : 'PLAY AGAIN'}
       </Btn>
 
     </div>

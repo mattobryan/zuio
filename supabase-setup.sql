@@ -102,3 +102,88 @@ INSERT INTO words (id, word, category, taboo) VALUES
 ('SL010','Sheng','Slang & Language',            ARRAY['slang','language','youth','mix','Nairobi']),
 ('SL011','Dem','Slang & Language',              ARRAY['girl','woman','lady','her','female']),
 ('SL012','Miraa','Slang & Language',            ARRAY['khat','chew','leaf','Meru','stimulant']);
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- GAME SESSIONS TABLE — Track all game plays for analytics
+-- ═════════════════════════════════════════════════════════════════════════════
+
+CREATE TABLE IF NOT EXISTS game_sessions (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  team1_name      TEXT NOT NULL,
+  team2_name      TEXT NOT NULL,
+  team1_score     INTEGER NOT NULL,
+  team2_score     INTEGER NOT NULL,
+  winner          TEXT NOT NULL,
+  target_score    INTEGER NOT NULL,
+  category_filter TEXT NOT NULL,
+  total_rounds    INTEGER NOT NULL,
+  duration_secs   INTEGER,
+  created_at      TIMESTAMPTZ DEFAULT NOW(),
+  updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_game_sessions_created ON game_sessions(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_game_sessions_winner ON game_sessions(winner);
+
+ALTER TABLE game_sessions ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Anyone can insert game sessions"
+  ON game_sessions FOR INSERT
+  WITH CHECK (true);
+
+CREATE POLICY "Anyone can read game sessions"
+  ON game_sessions FOR SELECT
+  USING (true);
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- WORD USAGE ANALYTICS TABLE — Track which words were used, performance
+-- ═════════════════════════════════════════════════════════════════════════════
+
+CREATE TABLE IF NOT EXISTS word_usage (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  session_id      UUID REFERENCES game_sessions(id) ON DELETE CASCADE,
+  word_id         TEXT REFERENCES words(id) ON DELETE CASCADE,
+  word            TEXT NOT NULL,
+  category        TEXT NOT NULL,
+  team_shown_to   TEXT,
+  action          TEXT,  -- 'correct', 'buzz', 'skip', or NULL if not reached
+  created_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_word_usage_word ON word_usage(word_id);
+CREATE INDEX IF NOT EXISTS idx_word_usage_session ON word_usage(session_id);
+CREATE INDEX IF NOT EXISTS idx_word_usage_action ON word_usage(action);
+
+ALTER TABLE word_usage ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Anyone can insert word usage"
+  ON word_usage FOR INSERT
+  WITH CHECK (true);
+
+CREATE POLICY "Anyone can read word usage"
+  ON word_usage FOR SELECT
+  USING (true);
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- WORD PERFORMANCE SUMMARY VIEW — Aggregated analytics per word
+-- ═════════════════════════════════════════════════════════════════════════════
+
+CREATE OR REPLACE VIEW word_performance AS
+SELECT
+  w.id,
+  w.word,
+  w.category,
+  COUNT(DISTINCT wu.session_id) as total_times_used,
+  COUNT(CASE WHEN wu.action = 'correct' THEN 1 END) as correct_count,
+  COUNT(CASE WHEN wu.action = 'buzz' THEN 1 END) as buzz_count,
+  COUNT(CASE WHEN wu.action = 'skip' THEN 1 END) as skip_count,
+  ROUND(
+    COUNT(CASE WHEN wu.action = 'correct' THEN 1 END)::NUMERIC / 
+    NULLIF(COUNT(DISTINCT wu.session_id), 0) * 100, 
+    1
+  ) as success_rate,
+  MAX(wu.created_at) as last_used,
+  COUNT(DISTINCT wu.created_at::DATE) as days_used
+FROM words w
+LEFT JOIN word_usage wu ON w.id = wu.word_id
+GROUP BY w.id, w.word, w.category;

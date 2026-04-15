@@ -1,8 +1,9 @@
 // src/components/HowToPlay.jsx
 import { COLORS, CATEGORIES } from '../lib/design'
+import { t } from '../lib/i18n'
 import { BackBtn, Btn } from './Shared'
 
-export default function HowToPlay({ onBack }) {
+export default function HowToPlay({ onBack, lang = 'en' }) {
 
   // The example card shown in the guide
   const exampleCard = {
@@ -43,8 +44,12 @@ export default function HowToPlay({ onBack }) {
   return (
     <div style={{ padding: '32px 0' }}>
       <BackBtn onClick={onBack} />
-      <h2 style={{ fontSize: 26, fontWeight: 900, marginBottom: 4 }}>JINSI YA KUCHEZA</h2>
-      <p style={{ color: COLORS.muted, fontSize: 13, marginBottom: 28 }}>How to Play ZUIO</p>
+      <h2 style={{ fontSize: 26, fontWeight: 900, marginBottom: 4 }}>
+        {lang === 'sw' ? 'JINSI YA KUCHEZA' : 'HOW TO PLAY'}
+      </h2>
+      <p style={{ color: COLORS.muted, fontSize: 13, marginBottom: 28 }}>
+        {lang === 'sw' ? t('howToPlay', lang) : t('howToPlay', lang)}
+      </p>
 
       {/* ── Example card ── */}
       <div style={{
@@ -55,7 +60,7 @@ export default function HowToPlay({ onBack }) {
         justifyContent: 'space-between',
       }}>
         <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 2, color: '#fff' }}>
-          {exampleCard.category.toUpperCase()} — EXAMPLE
+          {exampleCard.category.toUpperCase()} — {lang === 'sw' ? 'MFANO' : 'EXAMPLE'}
         </span>
       </div>
       <div style={{
@@ -95,13 +100,23 @@ export default function HowToPlay({ onBack }) {
 
       {/* ── Good vs Bad clue ── */}
       <div style={{ background: '#0f1a0f', border: '1px solid #1a3a1a', borderRadius: 12, padding: 16, marginBottom: 24 }}>
-        <p style={{ color: COLORS.green, fontSize: 12, fontWeight: 700, marginBottom: 6 }}>✓ CLUE NZURI (Good)</p>
-        <p style={{ color: '#ccc', fontSize: 14, fontStyle: 'italic', marginBottom: 10 }}>
-          "Unaikata na kisu, unaipika na nyanya, mama anaitengeneza kila siku"
+        <p style={{ color: COLORS.green, fontSize: 12, fontWeight: 700, marginBottom: 6 }}>
+          ✓ {lang === 'sw' ? 'KIDOKEZO NZURI' : 'GOOD CLUE'}
         </p>
-        <p style={{ color: COLORS.red, fontSize: 12, fontWeight: 700, marginBottom: 4 }}>✗ CLUE MBAYA (Bad)</p>
+        <p style={{ color: '#ccc', fontSize: 14, fontStyle: 'italic', marginBottom: 10 }}>
+          {lang === 'sw' 
+            ? '"Unaikata na kisu, unaipika na nyanya, mama anaitengeneza kila siku"'
+            : '"Cut with knife, cooked with tomato, mom makes it every day"'
+          }
+        </p>
+        <p style={{ color: COLORS.red, fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
+          ✗ {lang === 'sw' ? 'KIDOKEZO MBAYA' : 'BAD CLUE'}
+        </p>
         <p style={{ color: '#777', fontSize: 14, fontStyle: 'italic' }}>
-          "It's a green vegetable" — uses forbidden words "green" and "vegetable"
+          {lang === 'sw'
+            ? '"Ni mboga nyinyi" — ina neno marufuku "mboga" na "nyinyi"'
+            : 'Says forbidden words like "vegetable" or has the word from the card'
+          }
         </p>
       </div>
 
@@ -129,15 +144,19 @@ export default function HowToPlay({ onBack }) {
             flexShrink:     0,
           }}>{i + 1}</span>
           <div>
-            <p style={{ fontWeight: 900, fontSize: 15 }}>{step.sw}</p>
-            <p style={{ color: COLORS.muted, fontSize: 12, marginBottom: 4 }}>{step.en}</p>
+            <p style={{ fontWeight: 900, fontSize: 15 }}>{lang === 'sw' ? step.sw : step.en}</p>
+            <p style={{ color: COLORS.muted, fontSize: 12, marginBottom: 4 }}>
+              {lang === 'en' ? step.sw : step.en}
+            </p>
             <p style={{ color: '#aaa', fontSize: 14, lineHeight: 1.55 }}>{step.body}</p>
           </div>
         </div>
       ))}
 
       <div style={{ marginTop: 24 }}>
-        <Btn onClick={onBack}>← RUDI — BACK</Btn>
+        <Btn onClick={onBack}>
+          ← {lang === 'sw' ? 'RUDI' : 'BACK'}
+        </Btn>
       </div>
     </div>
   )
