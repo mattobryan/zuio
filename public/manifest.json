@@ -5,7 +5,7 @@
   "start_url": "/zuio/",
   "display": "standalone",
   "background_color": "#0a0a0a",
-  "theme_color": "#009639",
+  "theme_color": "#00A854",
   "orientation": "portrait",
   "icons": [
     { "src": "/zuio/icon-192.png", "sizes": "192x192", "type": "image/png" },

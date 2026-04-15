@@ -4,31 +4,38 @@
 // and shared UI helper functions.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// ── Colour Palette (Kenyan flag) ───────────────────────────────────────────
+// ── Colour Palette (Kenyan Flag 🇰🇪) ─────────────────────────────────────
+// Black, Red, Green, White, Yellow
 export const COLORS = {
-  green:   '#009639',   // Kenyan flag green — correct states, success, scores
-  red:     '#BB0000',   // Kenyan flag red   — taboo words, violations, danger
+  // Primary Kenyan flag colors (vibrant)
+  green:   '#00A854',   // Kenyan flag green — success, correct, positive
+  red:     '#CE1126',   // Kenyan flag red   — warning, taboo, danger
+  gold:    '#FDD835',   // Kenyan flag gold  — accents, highlights, energy
   black:   '#0a0a0a',   // Deep background
+  white:   '#FFFFFF',   // Pure white
+
+  // Surfaces
   cardBg:  '#141414',   // Card surface
   panel:   '#1a1a1a',   // Input / panel background
   border:  '#252525',   // Subtle borders
-  muted:   '#666666',   // Muted text
+
+  // Text
+  muted:   '#888888',   // Muted text
   dimmed:  '#333333',   // Very muted text
-  white:   '#FFFFFF',
 
-  // Timer colours — green → amber → red as time runs out
-  timerSafe:    '#009639',
-  timerWarning: '#FFD600',
-  timerDanger:  '#BB0000',
+  // Timer colours — green → gold → red as time runs out
+  timerSafe:    '#00A854',
+  timerWarning: '#FDD835',
+  timerDanger:  '#CE1126',
 
-  // Category accent colours
+  // Category accent colours (Kenyan themes)
   cat: {
-    'Food & Drink':          '#E65100',
-    'Places & Landmarks':    '#1565C0',
-    'People & Personalities':'#6A1B9A',
-    'Culture & Traditions':  '#2E7D32',
-    'Politics & History':    '#B71C1C',
-    'Slang & Language':      '#F9A825',
+    'Food & Drink':          '#FF6F00',  // Orange - food energy
+    'Places & Landmarks':    '#00838F',  // Teal - nature/landscape
+    'People & Personalities':'#7B1FA2',  // Purple - vibrant
+    'Culture & Traditions':  '#00A854',  // Green - heritage
+    'Politics & History':    '#CE1126',  // Red - passion
+    'Slang & Language':      '#FDD835',  // Gold - trendy
   },
 }
 

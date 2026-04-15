@@ -49,8 +49,9 @@ html {
 
 /* CSS custom properties for Kenyan flag colours — used in animations */
 :root {
-  --green: #009639;
-  --red:   #BB0000;
+  --green: #00A854;   /* Kenyan flag green */
+  --red:   #CE1126;   /* Kenyan flag red */
+  --gold:  #FDD835;   /* Kenyan flag gold/yellow */
   --black: #0a0a0a;
 }
 
