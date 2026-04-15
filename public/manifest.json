@@ -1,0 +1,14 @@
+{
+  "name": "ZUIO — Kenyan Word Game",
+  "short_name": "ZUIO",
+  "description": "Sema bila maneno marufuku. The living Kenyan word game.",
+  "start_url": "/zuio/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#009639",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "/zuio/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/zuio/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

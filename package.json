@@ -1,0 +1,25 @@
+{
+  "name": "zuio-game",
+  "version": "1.0.0",
+  "description": "ZUIO — The living Kenyan word game. Powered by Supabase.",
+  "private": true,
+  "homepage": "https://YOUR-GITHUB-USERNAME.github.io/zuio",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint src --ext js,jsx --report-unused-disable-directives"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.2.0",
+    "eslint": "^8.55.0",
+    "eslint-plugin-react": "^7.33.0",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "vite": "^7.0.0"
+  }
+}

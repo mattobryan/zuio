@@ -1,0 +1,78 @@
+/* src/index.css */
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* Global reset and base styles for ZUIO.                                      */
+/* All component-level styles live in JSX files via inline style objects.      */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+/* Box model reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Root typography and background */
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;   /* Prevent iOS font scaling */
+}
+
+body {
+  background:       #0a0a0a;
+  color:            #fff;
+  font-family:      'Inter', 'Trebuchet MS', system-ui, sans-serif;
+  min-height:       100vh;
+  overscroll-behavior: none;         /* Prevent pull-to-refresh on mobile */
+  -webkit-font-smoothing:  antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Form elements inherit font from body */
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+/* Remove default tap highlight on mobile */
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar — dark theme */
+::-webkit-scrollbar       { width: 4px; }
+::-webkit-scrollbar-track { background: #0a0a0a; }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+/* CSS custom properties for Kenyan flag colours — used in animations */
+:root {
+  --green: #009639;
+  --red:   #BB0000;
+  --black: #0a0a0a;
+}
+
+/* Card flip animation used on ActiveTurn card transitions */
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+.card-enter {
+  animation: cardIn 0.25s ease-out;
+}
+
+/* Shake animation for wrong admin password */
+@keyframes shake {
+  0%, 100% { transform: translateX(0);   }
+  20%      { transform: translateX(-6px); }
+  40%      { transform: translateX(6px);  }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px);  }
+}
+
+.shake {
+  animation: shake 0.4s ease-out;
+}
